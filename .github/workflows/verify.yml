@@ -1,0 +1,26 @@
+name: verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 verify/verify_colourings.py
+      - run: python3 verify/verify_small.py
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+      - name: No sorry, no native_decide in the general part
+        run: |
+          ! grep -nE "\bsorry\b|\badmit\b|native_decide" lean/GreenTao/{Basic,Window,Bridge,Chain,OneChain,Cubes,RowDefs}.lean
+          cd lean && lake env lean AuditCore.lean
+      - name: The first 200 of the 276 steps (the rest is too large for this machine)
+        run: |
+          python3 certificates/make.py --steps 200
+          cd lean && lake build $(ls GreenTao | grep '^RowC' | sed 's/\.lean$//; s/^/GreenTao./')

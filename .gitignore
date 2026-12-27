@@ -1,0 +1,5 @@
+.lake/
+__pycache__/
+certificates/cnf/
+certificates/lrat/
+lean/GreenTao/RowC*.lean
