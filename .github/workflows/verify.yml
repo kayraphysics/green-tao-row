@@ -16,6 +16,8 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: lean
+          use-github-cache: false # the archive would fill the disk
+      - run: rm -rf ~/.cache/mathlib && df -h /
       - name: No sorry, no native_decide in the general part
         run: |
           ! grep -nE "\bsorry\b|\badmit\b|native_decide" lean/GreenTao/{Basic,Window,Bridge,Chain,OneChain,Cubes,RowDefs,SmallDefs,Kernel,KernelDefs,KernelCert}.lean
@@ -31,6 +33,8 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: lean
+          use-github-cache: false # the archive would fill the disk
+      - run: rm -rf ~/.cache/mathlib && df -h /
       - name: The values for m <= 12, checked by the Lean kernel alone
         run: |
           python3 certificates/make.py --kernel
