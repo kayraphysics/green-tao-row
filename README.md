@@ -41,7 +41,8 @@ With the next prime, 83, it is no longer possible. So the value for $`m=0`$ is 2
 | | |
 | :-- | :-- |
 | Lower bounds (colourings) | 🟢 verified in the Lean kernel, standard axioms only |
-| Upper bounds (impossibility) | 🟡 verified in Lean with `native_decide`, which also trusts the Lean compiler |
+| Upper bounds (impossibility) for m ≤ 12 | 🟢 verified in the Lean kernel, standard axioms only |
+| Upper bounds (impossibility) for m ≤ 24 | 🟡 verified in Lean with `native_decide`, which also trusts the Lean compiler |
 
 ## Reproduce
 
@@ -58,14 +59,28 @@ The general theorems and the lower bounds:
 cd lean && lake exe cache get && lake build && lake env lean AuditCore.lean
 ```
 
-The upper bounds. This makes 1044 proof files (30 GB) with the SAT solver that ships with Lean, and then checks them in Lean. It needs about 70 GB of free disk space. On a 12-thread PC it took about 50 minutes. Lean checks several files at once, and the largest needs 4 GB of memory; with less than 48 GB, set `LEAN_NUM_THREADS=4` for the second line.
+**The small version: the values for m ≤ 15.** It makes 192 proof files (0.9 GB) with the SAT solver that ships with Lean, and then checks them in Lean. On a 12-thread PC it took about two minutes. It proves the theorem `grt_values_small`, with the same method as the full version. It does not contain the values for m = 21, …, 24.
+
+```sh
+python3 certificates/make.py --small
+cd lean && lake build GreenTao.Small && lake env lean AuditSmall.lean
+```
+
+**The kernel version: the values for m ≤ 12, without `native_decide`.** It proves the theorem `grt_values_kernel` with a [checker written for the Lean kernel](lean/GreenTao/Kernel.lean). It uses 105 of the proof files (0.1 GB). On a 12-thread PC the check took about 15 minutes; each file needs up to 2 GB of memory.
+
+```sh
+python3 certificates/make.py --kernel
+cd lean && lake build GreenTao.KernelRow && lake env lean AuditKernel.lean
+```
+
+**The full version: all values for m ≤ 24.** This makes 1044 proof files (30 GB) with the SAT solver that ships with Lean, and then checks them in Lean. It needs about 70 GB of free disk space. On a 12-thread PC it took about 50 minutes. Lean checks several files at once, and the largest needs 4 GB of memory; with less than 48 GB, set `LEAN_NUM_THREADS=4` for the second line.
 
 ```sh
 python3 certificates/make.py
 cd lean && lake build GreenTao.Row && lake env lean Audit.lean
 ```
 
-The proof files are too large for this repository; [their SHA-256 sums](certificates/sha256.txt) are listed. For a quick test, `make.py --steps 200` makes the proofs of the first 200 of the 276 steps and prints the command that checks them; both take about two minutes. Lean is pinned to 4.37.1 with Mathlib v4.37.1.
+The proof files are too large for this repository; [their SHA-256 sums](certificates/sha256.txt) are listed. Lean is pinned to 4.37.1 with Mathlib v4.37.1.
 
 ## Credits
 

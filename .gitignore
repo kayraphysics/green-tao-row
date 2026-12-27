@@ -3,3 +3,5 @@ __pycache__/
 certificates/cnf/
 certificates/lrat/
 lean/GreenTao/RowC*.lean
+lean/GreenTao/SmallC*.lean
+lean/GreenTao/KernelP*.lean

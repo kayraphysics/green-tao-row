@@ -1,6 +1,6 @@
 # What Lean verifies
 
-**The whole theorem is stated and proved in Lean**, from the definition to all 25 values. The upper bounds use `native_decide`, so they rest on more than the Lean kernel. This page says on what.
+**The whole theorem is stated and proved in Lean**, from the definition to all 25 values. For m ≤ 12 there is a proof that rests on the Lean kernel alone. The upper bounds for larger m use `native_decide`, so they rest on more. This page says on what.
 
 ## The statement
 
@@ -27,12 +27,25 @@ theorem grt_values : ∀ m ≤ 24,
 | [`PL_check`](lean/GreenTao/RowDefs.lean), `nth_eq` | the listed numbers are the first 115 primes |
 | [`lower`](lean/GreenTao/RowDefs.lean) | all 25 lower bounds |
 | [`main`](lean/GreenTao/RowDefs.lean) | all 25 values, if every step of the table holds |
+| [`step_of_follow`](lean/GreenTao/Kernel.lean) | the checker of the kernel version is correct |
+| [`main_kernel`](lean/GreenTao/KernelDefs.lean) | the values for m ≤ 12, if the 105 selected steps hold |
+| [`main_small`](lean/GreenTao/SmallDefs.lean) | the values for m ≤ 15, if the 140 selected steps hold |
 
 [`AuditCore.lean`](lean/AuditCore.lean) checks that these use only `propext`, `Classical.choice` and `Quot.sound`.
 
+## The kernel version: m ≤ 12
+
+[`grt_values_kernel`](lean/GreenTao/KernelRow.lean) states the values for m ≤ 12. It uses only the three standard axioms; [`AuditKernel.lean`](lean/AuditKernel.lean) checks this.
+
+The certificates are the same as in the full version, but they are checked by a second checker, [`Kernel.lean`](lean/GreenTao/Kernel.lean), which the kernel itself evaluates. A clause is stored as one natural number with one bit for each literal, because the kernel computes quickly with large numbers. The correctness of this checker is proved in the same file (`rup_sound`, `go_sound`, `step_of_follow`). The tactic in [`KernelCert.lean`](lean/GreenTao/KernelCert.lean) reads the files and does not have to be trusted.
+
 ## Verified with `native_decide`
 
-The hypothesis of `main` consists of 276 steps, proved by 1044 certificates. Lean builds each formula itself and runs its verified checker `Std.Tactic.BVDecide.Reflect.verifyCert` on the certificate. The proofs are too long to run this checker inside the kernel, so it is run as compiled code. Therefore the upper bounds also trust the Lean compiler and runtime. Each certificate adds one axiom of its own, and [`Audit.lean`](lean/Audit.lean) checks that there are no others: 3 standard axioms and 1044 from `native_decide`.
+The hypothesis of `main` consists of 276 steps, proved by 1044 certificates. Lean builds each formula itself and runs its verified checker `Std.Tactic.BVDecide.Reflect.verifyCert` on the certificate. This checker is too slow inside the kernel, so it is run as compiled code. Therefore the upper bounds also trust the Lean compiler and runtime. Each certificate adds one axiom of its own, and [`Audit.lean`](lean/Audit.lean) checks that there are no others: 3 standard axioms and 1044 from `native_decide`.
+
+The small version, [`grt_values_small`](lean/GreenTao/Small.lean), states the values for m ≤ 15 only. It uses 140 of the 276 steps and 192 of the 1044 certificates, and [`AuditSmall.lean`](lean/AuditSmall.lean) finds 3 standard axioms and 192 from `native_decide`.
+
+GitHub makes and checks the small version after every change. The full version is too large for GitHub's machines and was checked on one PC.
 
 The SAT solver, the Python scripts and the certificate files do **not** have to be trusted.
 

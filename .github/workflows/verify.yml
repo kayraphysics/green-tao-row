@@ -18,9 +18,20 @@ jobs:
           lake-package-directory: lean
       - name: No sorry, no native_decide in the general part
         run: |
-          ! grep -nE "\bsorry\b|\badmit\b|native_decide" lean/GreenTao/{Basic,Window,Bridge,Chain,OneChain,Cubes,RowDefs}.lean
+          ! grep -nE "\bsorry\b|\badmit\b|native_decide" lean/GreenTao/{Basic,Window,Bridge,Chain,OneChain,Cubes,RowDefs,SmallDefs,Kernel,KernelDefs,KernelCert}.lean
           cd lean && lake env lean AuditCore.lean
-      - name: The first 200 of the 276 steps (the rest is too large for this machine)
+      - name: The values for m <= 15 (the full version is too large for this machine)
         run: |
-          python3 certificates/make.py --steps 200
-          cd lean && lake build $(ls GreenTao | grep '^RowC' | sed 's/\.lean$//; s/^/GreenTao./')
+          python3 certificates/make.py --small
+          cd lean && LEAN_NUM_THREADS=2 lake build GreenTao.Small && lake env lean AuditSmall.lean
+  kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+      - name: The values for m <= 12, checked by the Lean kernel alone
+        run: |
+          python3 certificates/make.py --kernel
+          cd lean && lake build GreenTao.KernelRow && lake env lean AuditKernel.lean
