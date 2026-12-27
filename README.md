@@ -42,7 +42,6 @@ With the next prime, 83, it is no longer possible. So the value for $`m=0`$ is 2
 | :-- | :-- |
 | Lower bounds (colourings) | 🟢 verified in the Lean kernel, standard axioms only |
 | Upper bounds (impossibility) | 🟡 verified in Lean with `native_decide`, which also trusts the Lean compiler |
-| Independent expert review | none yet |
 
 ## Reproduce
 
@@ -71,7 +70,3 @@ The proof files are too large for this repository; [their SHA-256 sums](certific
 ## Credits
 
 The numbers and the first values are due to Oliver Kullmann, the values for m = 7, …, 10 to Loop, and the values up to m = 20 and the separation modulo 6 to Duncan Bentley. The SAT solver is [CaDiCaL](https://github.com/arminbiere/cadical) by Armin Biere and others; Lean's verified checker for its proofs comes from `bv_decide`.
-
-I chose this problem and directed the work. Most of the solution is due to Anthropic's Claude: it wrote the programs, the Lean code and the text, and ran the computations.
-
-Corrections are welcome: please open an issue.
