@@ -1,6 +1,6 @@
 # What Lean verifies
 
-**The whole theorem is stated and proved in Lean**, from the definition to all 25 values. For m ≤ 12 there is a proof that rests on the Lean kernel alone. The upper bounds for larger m use `native_decide`, so they rest on more. This page says on what.
+**The whole theorem is stated and proved in Lean**, from the definition to all 26 values. For m ≤ 12 there is a proof that rests on the Lean kernel alone. The upper bounds for larger m use `native_decide`, so they rest on more. This page says on what.
 
 ## The statement
 
@@ -10,7 +10,7 @@ def Good {m : ℕ} (n : ℕ) (k : Fin m → ℕ) (col : ℕ → Fin m) : Prop :=
 
 def kk (m : ℕ) (c : Fin (m + 2)) : ℕ := if c.val < m then 2 else 3
 
-theorem grt_values : ∀ m ≤ 24,
+theorem grt_values : ∀ m ≤ 25,
     IsLeast {n : ℕ | ∀ col : ℕ → Fin (m + 2), ¬ Good n (kk m) col} (values.getD m 0)
 ```
 
@@ -34,9 +34,9 @@ The tests below do not test the definition, so please read it.
 | [`need_of_unsat`](lean/GreenTao/Window.lean) | Section 4: if the formula has no solution, the window needs at least `t + 1` removals |
 | [`need_of_unsat_cubes`](lean/GreenTao/Cubes.lean), `step_of_cases` | Section 4: the same with a split into cases |
 | [`claims_of_steps`](lean/GreenTao/Chain.lean) | Section 4: all steps together prove the table |
-| [`PL_check`](lean/GreenTao/RowDefs.lean), `nth_eq` | the listed numbers are the first 115 primes |
-| [`lower`](lean/GreenTao/RowDefs.lean) | all 25 lower bounds |
-| [`main`](lean/GreenTao/RowDefs.lean) | all 25 values, if every step of the table holds |
+| [`PL_check`](lean/GreenTao/RowDefs.lean), `nth_eq` | the listed numbers are the first 119 primes |
+| [`lower`](lean/GreenTao/RowDefs.lean) | all 26 lower bounds |
+| [`main`](lean/GreenTao/RowDefs.lean) | all 26 values, if every step of the table holds |
 | [`step_of_follow`](lean/GreenTao/Kernel.lean) | the checker of the kernel version is correct |
 | [`main_kernel`](lean/GreenTao/KernelDefs.lean) | the values for m ≤ 12, if the 105 selected steps hold |
 | [`main_small`](lean/GreenTao/SmallDefs.lean) | the values for m ≤ 15, if the 140 selected steps hold |
@@ -51,9 +51,9 @@ The certificates are the same as in the full version, but they are checked by a 
 
 ## Verified with `native_decide`
 
-The hypothesis of `main` consists of 276 steps, proved by 1044 certificates. Lean builds each formula itself and runs its verified checker `Std.Tactic.BVDecide.Reflect.verifyCert` on the certificate. This checker is too slow inside the kernel, so it is run as compiled code. Therefore the upper bounds also trust the Lean compiler and runtime. Each certificate adds one axiom of its own, and [`Audit.lean`](lean/Audit.lean) checks that there are no others: 3 standard axioms and 1044 from `native_decide`.
+The hypothesis of `main` consists of 302 steps, proved by 1442 certificates. Lean builds each formula itself and runs its verified checker `Std.Tactic.BVDecide.Reflect.verifyCert` on the certificate. This checker is too slow inside the kernel, so it is run as compiled code. Therefore the upper bounds also trust the Lean compiler and runtime. Each certificate adds one axiom of its own, and [`Audit.lean`](lean/Audit.lean) checks that there are no others: 3 standard axioms and 1442 from `native_decide`.
 
-The small version, [`grt_values_small`](lean/GreenTao/Small.lean), states the values for m ≤ 15 only. It uses 140 of the 276 steps and 192 of the 1044 certificates, and [`AuditSmall.lean`](lean/AuditSmall.lean) finds 3 standard axioms and 192 from `native_decide`.
+The small version, [`grt_values_small`](lean/GreenTao/Small.lean), states the values for m ≤ 15 only. It uses 140 of the 302 steps and 192 of the 1442 certificates, and [`AuditSmall.lean`](lean/AuditSmall.lean) finds 3 standard axioms and 192 from `native_decide`.
 
 GitHub makes and checks the small version after every change. The full version is too large for GitHub's machines and was checked on one PC.
 
@@ -63,12 +63,12 @@ The SAT solver, the Python scripts and the certificate files do **not** have to 
 
 - [`NegativeTests.lean`](lean/NegativeTests.lean): intact certificates are accepted. They are rejected when the second half or one line is missing, when they are used for another step or case, when the claim is raised by one, and when the earlier statements are removed. This was run on the steps `s120`, `s170`, `s200` and on the cases `s274_1`, `s275_1`, `s275_53` of split steps: 42 tests, all as expected.
 - [`verify_colourings.py`](verify/verify_colourings.py) checks all colourings without Lean.
-- [`verify_small.py`](verify/verify_small.py) confirms the values for m ≤ 3 and 59 of the 276 windows by exhaustive search.
-- [`VerifyAll.java`](verify/VerifyAll.java) checks all 25 values without Lean: see below.
+- [`verify_small.py`](verify/verify_small.py) confirms the values for m ≤ 3 and 59 of the 302 windows by exhaustive search.
+- [`VerifyAll.java`](verify/VerifyAll.java) checks all 26 values without Lean: see below.
 
 ## A second check without Lean
 
-[`VerifyAll.java`](verify/VerifyAll.java) is a separate program, in another language. It builds the 1044 formulas itself from Section 4 of the [proof](PROOF.md), and checks the certificates with a checker of its own. It does not use Lean, its libraries, its compiler or the SAT solver. On 28 December 2026 it accepted all 1044 certificates, 150 million lines, in two minutes. For this run all certificates were made a second time on the same PC, and all 1044 were identical to the published SHA-256 sums.
+[`VerifyAll.java`](verify/VerifyAll.java) is a separate program, in another language. It builds the 1442 formulas itself from Section 4 of the [proof](PROOF.md), and checks the certificates with a checker of its own. It does not use Lean, its libraries, its compiler or the SAT solver. On 28 December 2026 it accepted all 1442 certificates, 250 million lines, in five minutes. The 1044 certificates for m ≤ 24 were made twice on the same PC, with identical SHA-256 sums; the 398 new ones for m = 25 were made once.
 
 Its limits: it is an ordinary program, not a proved one. It was written by the same project, and it checks the same certificates, which come from one SAT solver. It reads the table, the colourings and the split into cases as data. The argument that connects windows to the values is the one in Sections 2 and 4 of the proof.
 

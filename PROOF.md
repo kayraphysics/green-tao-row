@@ -4,9 +4,9 @@
 
 For a number $`m\ge 0`$, let $`\mathrm{grt}(2^m;3,3)`$ be the least $`n`$ with the following property. However the first $`n`$ primes are coloured with $`m+2`$ colours, one of the first $`m`$ colours contains two primes, or one of the last two colours contains three primes in arithmetic progression. (Two different numbers always form a progression with two terms.)
 
-**Theorem.** For $`m=0,1,\dots,24`$ the values are
+**Theorem.** For $`m=0,1,\dots,25`$ the values are
 
-23, 31, 39, 41, 47, 53, 55, 60, 62, 67, 71, 73, 82, 83, 86, 88, 92, 96, 99, 101, 103, 105, 111, 113, 115.
+23, 31, 39, 41, 47, 53, 55, 60, 62, 67, 71, 73, 82, 83, 86, 88, 92, 96, 99, 101, 103, 105, 111, 113, 115, 119.
 
 ## 2. Leaving out primes
 
@@ -45,11 +45,11 @@ Write the odd primes as one list: the primes $`6k+1`$ in descending order, then 
 \dots,\,31,\,19,\,13,\,7,\;\;3,\;\;5,\,11,\,17,\,23,\dots
 ```
 
-A *window* is a block of consecutive members of this list. A window to the left of 3 belongs to the first class, a window to the right belongs to the second, and a window around 3 joins the two. The proof is a table of 276 statements of the form
+A *window* is a block of consecutive members of this list. A window to the left of 3 belongs to the first class, a window to the right belongs to the second, and a window around 3 joins the two. The proof is a table of 302 statements of the form
 
 > the window that starts at position $`p`$ and has length $`l`$ needs at least $`w`$ removals.
 
-They are proved in the order of the table, short windows first. For one window $`Q`$ with claim $`w=t+1`$, a propositional formula is written down:
+They are proved in the order of the table: first the 276 statements for m ≤ 24, then 26 more for m = 25, each time short windows first. For one window $`Q`$ with claim $`w=t+1`$, a propositional formula is written down:
 
 - each member is red, blue or left out;
 - no 3-term progression in $`Q`$ is entirely red or entirely blue;
@@ -61,7 +61,7 @@ A splitting of $`Q`$ with at most $`t`$ removals would satisfy the formula. A SA
 
 The earlier statements are what makes this work: a long window inherits almost everything from the shorter ones.
 
-**Cases.** The 15 hardest statements are split. Three or four members that lie in many progressions are fixed as red, blue or left out in all 27 or 81 ways, and each case is refuted separately. In total there are 1044 refutations.
+**Cases.** The 21 hardest statements are split. Three, four or five members that lie in many progressions are fixed as red, blue or left out in all 27, 81 or 243 ways, and each case is refuted separately. In total there are 1442 refutations.
 
 ## 5. Reading off the values
 
@@ -94,5 +94,6 @@ For each $`m`$ the table contains a window that lies inside $`P_N`$ and needs at
 | 22 | 111 | 607 | 52 | 57 | 23 |
 | 23 | 113 | 617 | 53 | 58 | 24 |
 | 24 | 115 | 631 | 55 | 58 | 25 |
+| 25 | 119 | 653 | 56 | 61 | 26 |
 
 The matching colourings of the first $`N-1`$ primes are listed as `wit` in [`RowDefs.lean`](lean/GreenTao/RowDefs.lean).

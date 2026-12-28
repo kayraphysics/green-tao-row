@@ -3,7 +3,7 @@
 
     python3 certificates/make.py --small [--jobs 6]    the values for m <= 15, a few minutes
     python3 certificates/make.py --kernel [--jobs 6]   the values for m <= 12, checked by the Lean kernel alone
-    python3 certificates/make.py [--jobs 6]            all values, about an hour, 70 GB of disk space
+    python3 certificates/make.py [--jobs 6]            all values, about 1.5 hours, 120 GB of disk space
 
 1. Lean writes one CNF for every step of the table in lean/GreenTao/RowDefs.lean (cnf/).
 2. CaDiCaL, which ships with Lean, refutes each CNF. The proof is trimmed and renumbered (lrat/).
@@ -21,7 +21,7 @@ LEAN = os.path.join(os.path.dirname(HERE), "lean")
 CNF, LRAT = os.path.join(HERE, "cnf"), os.path.join(HERE, "lrat")
 GROUP_BYTES, GROUP_FILES = 250e6, 60
 # version: (file with the definitions, prefix of the generated files, main file, table, steps, values, general theorem, m)
-VERSIONS = {"full": ("RowDefs", "RowC", "Row", "T", "s", "values", "main", 24),
+VERSIONS = {"full": ("RowDefs", "RowC", "Row", "T", "s", "values", "main", 25),
             "small": ("SmallDefs", "SmallC", "Small", "TS", "t", "smallValues", "main_small", 15),
             "kernel": ("KernelCert", "KernelP", "KernelRow", "TK", "k", "kernelValues", "main_kernel", 12)}
 
@@ -80,6 +80,8 @@ def solve(args):
             if z == 1:
                 last = i
                 break
+    if last is None:
+        raise RuntimeError(f"{name}: the proof is incomplete; is the disk full?")
     need = {last}
     for i in reversed(order):
         if i in need:
@@ -201,7 +203,7 @@ def main():
         with open(ref) as f:
             want = {l.split()[1][:-5]: l.split()[0] for l in f}
         diff = [n for n in todo if want.get(n) != got[n]]
-        print(f"sha256: {len(todo) - len(diff)} of {len(todo)} proofs are identical to the ones we checked"
+        print(f"sha256: {len(todo) - len(diff)} of {len(todo)} proofs are identical to the ones I checked"
               + (f"; different (not an error, Lean decides): {diff[:5]}" if diff else ""))
     elif a.version == "full":
         with open(ref, "w", newline="\n") as f:

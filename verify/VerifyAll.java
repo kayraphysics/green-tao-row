@@ -8,21 +8,24 @@ import java.util.concurrent.atomic.*;
 import java.util.regex.*;
 
 /**
- * All 25 values, checked without Lean and without the SAT solver. Java 17 or later, no other software.
+ * All 26 values, checked without Lean and without the SAT solver. Java 17 or later, no other software.
  *
- *     java -Xmx12g verify/VerifyAll.java [--jobs 6] [--upto 24]
+ *     java -Xmx12g verify/VerifyAll.java [--jobs 6] [--upto 25]
  *     java -Xmx12g verify/VerifyAll.java --damage 60       tests that damaged proofs are rejected, with 60 of the files
  *
  * It needs the proof files that certificates/make.py writes to certificates/lrat. "--upto 15" checks only the values for
  * m <= 15. The program reads the table, the colourings and the choice of the values from lean/GreenTao/RowDefs.lean and
  * the split steps from certificates/cases.json, as data. Everything else follows PROOF.md:
  *
- * 1. Lower bounds: the 25 colourings are checked from the definition.
+ * 1. Lower bounds: the 26 colourings are checked from the definition.
  * 2. Upper bounds: for every step of the table the formula of Section 4 is built here, and the proof file is checked
  *    line by line. Each line must follow from the earlier ones by unit propagation, and the last line must be empty.
  * 3. The step for m must be about a window inside the first N primes and must claim at least m + 1 removals.
  */
 public class VerifyAll {
+    /** The values for m = 0, ..., M; the largest one is N. */
+    static final int M = 25, N = 119;
+
     /** Table entry: the window from position p with length l needs at least w removals; its member k is taken not blue. */
     record Entry(int p, int l, int w, int k) {}
 
@@ -198,13 +201,13 @@ public class VerifyAll {
         final List<Integer> primes = new ArrayList<>();
         final int[] chain;
         final List<Entry> table = new ArrayList<>();
-        final int[] value = new int[25], use = new int[25];
+        final int[] value = new int[M + 1], use = new int[M + 1];
         final Map<Integer, int[]> split = new HashMap<>();
         final Map<String, String> sums = new HashMap<>();
 
         Data(Path root) throws IOException {
             String src = Files.readString(root.resolve("lean/GreenTao/RowDefs.lean"));
-            for (int p = 2; primes.size() < 115; p++) if (BigInteger.valueOf(p).isProbablePrime(50)) primes.add(p);
+            for (int p = 2; primes.size() < N; p++) if (BigInteger.valueOf(p).isProbablePrime(50)) primes.add(p);
             // the odd primes: 6k+1 descending, then 3, then 6k+5 ascending
             List<Integer> c = new ArrayList<>();
             for (int p : primes) if (p % 6 == 1) c.add(0, p);
@@ -216,8 +219,8 @@ public class VerifyAll {
             need(a.length % 4 == 0, "table");
             for (int i = 0; i < a.length; i += 4) table.add(new Entry(a[i], a[i + 1], a[i + 2], a[i + 3]));
             int[] j = numbers(definition(src, "J"));
-            need(j.length == 50, "list J");
-            for (int m = 0; m < 25; m++) { value[m] = j[2 * m]; use[m] = j[2 * m + 1]; }
+            need(j.length == 2 * M + 2, "list J");
+            for (int m = 0; m <= M; m++) { value[m] = j[2 * m]; use[m] = j[2 * m + 1]; }
             colourings(definition(src, "wit"));
             String js = Files.readString(root.resolve("certificates/cases.json"));
             Matcher m = Pattern.compile("\"(\\d+)\"\\s*:\\s*\\[([^\\]]*)\\]").matcher(js);
@@ -228,8 +231,8 @@ public class VerifyAll {
         /** Lower bounds: red and blue primes among the first N - 1, at most m left out. */
         void colourings(String wit) {
             List<int[]> parts = Pattern.compile("\\[([\\d,\\s]+)\\]").matcher(wit).results().map(r -> numbers(r.group(1))).toList();
-            need(parts.size() == 50, "colourings");
-            for (int m = 0; m < 25; m++) {
+            need(parts.size() == 2 * M + 2, "colourings");
+            for (int m = 0; m <= M; m++) {
                 Set<Integer> red = new HashSet<>(), blue = new HashSet<>(), out = new HashSet<>(primes.subList(0, value[m] - 1));
                 for (int x : parts.get(2 * m)) need(out.remove(x) && red.add(x), "colouring for m = " + m);
                 for (int x : parts.get(2 * m + 1)) need(out.remove(x) && blue.add(x), "colouring for m = " + m);
@@ -319,7 +322,7 @@ public class VerifyAll {
     }
 
     public static void main(String[] args) throws Exception {
-        int jobs = Math.max(1, Runtime.getRuntime().availableProcessors() / 2), upto = 24, damage = 0;
+        int jobs = Math.max(1, Runtime.getRuntime().availableProcessors() / 2), upto = M, damage = 0;
         Path root = Path.of("").toAbsolutePath();
         for (int i = 0; i < args.length; i += 2) {
             need(i + 1 < args.length, "missing value of " + args[i]);
@@ -331,9 +334,9 @@ public class VerifyAll {
                 default -> throw new Rejected("unknown option " + args[i]);
             }
         }
-        need(upto >= 0 && upto <= 24, "--upto must be between 0 and 24");
+        need(upto >= 0 && upto <= M, "--upto must be between 0 and " + M);
         Data d = new Data(root);
-        System.out.println("lower bounds: all 25 colourings are correct");
+        System.out.println("lower bounds: all " + (M + 1) + " colourings are correct");
         List<Job> list = new ArrayList<>();
         SortedSet<Integer> steps = d.steps(upto);
         for (int i : steps) {

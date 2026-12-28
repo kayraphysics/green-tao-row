@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Every check of this repository with one command. It stops at the first failure.
 
-    python3 verify/all.py            all 25 values; about an hour, 70 GB of disk space, 24 GB of memory
+    python3 verify/all.py            all 26 values; about two hours, 120 GB of disk space, 32 GB of memory
     python3 verify/all.py --small    the values for m <= 15; a few minutes, 3 GB
 
 Needed: Python 3.11 or later, Lean (elan installs the right version), Java 17 or later. The first run downloads Mathlib.
@@ -21,8 +21,8 @@ for tool, why in ("lake", "install Lean with elan"), ("java", "install Java 17 o
     if not shutil.which(tool):
         sys.exit(f"{tool} not found: {why}")
 main, audit = ("Small", "AuditSmall") if a.small else ("Row", "Audit")
-lake = {**os.environ, "LEAN_NUM_THREADS": str(a.jobs if a.small else min(a.jobs, 4))}     # the largest files need 4 GB each
-java = ["java", f"-Xmx{a.memory}g", "verify/VerifyAll.java", "--jobs", str(a.jobs), "--upto", "15" if a.small else "24"]
+lake = {**os.environ, "LEAN_NUM_THREADS": str(a.jobs if a.small else min(a.jobs, 4))}     # the largest files need up to 7 GB each
+java = ["java", f"-Xmx{a.memory}g", "verify/VerifyAll.java", "--jobs", str(a.jobs), "--upto", "15" if a.small else "25"]
 START = time.time()
 
 
@@ -44,5 +44,5 @@ run("Making the proof files", [sys.executable, "certificates/make.py", "--jobs",
 run("Proof files, without Lean", java)
 run("Damaged proof files, without Lean", java + ["--damage", "60"])
 run("Lean: main theorem", ["lake", "build", f"GreenTao.{main}"], LEAN, lake)
-run("Lean: its axioms", ["lake", "env", "lean", f"{audit}.lean"], LEAN)
+run("Lean: its axioms", ["lake", "lean", f"{audit}.lean"], LEAN)
 print(f"\nAll checks passed, {(time.time() - START) / 60:.0f} minutes.")

@@ -6,7 +6,7 @@ public import GreenTao.Row
 /-! The main theorem uses the three standard axioms and one `native_decide` axiom per certificate. Fails otherwise. -/
 
 #check @Grt.Row.grt_values
-example : Grt.Row.values = [23, 31, 39, 41, 47, 53, 55, 60, 62, 67, 71, 73, 82, 83, 86, 88, 92, 96, 99, 101, 103, 105, 111, 113, 115] := rfl
+example : Grt.Row.values = [23, 31, 39, 41, 47, 53, 55, 60, 62, 67, 71, 73, 82, 83, 86, 88, 92, 96, 99, 101, 103, 105, 111, 113, 115, 119] := rfl
 
 open Lean Elab Command in
 run_cmd

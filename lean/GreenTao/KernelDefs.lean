@@ -7,7 +7,7 @@ public import GreenTao.RowDefs
 /-!
 # The version for the kernel: `m ≤ 12`
 
-These values need only 105 of the 276 steps of the table `T`, and the proofs of these steps are small.
+These values need only 105 of the 302 steps of the table `T`, and the proofs of these steps are small.
 The selected steps form a table `TK` of their own. A step uses only earlier windows that lie inside its own window,
 and all of those are selected too. So the formulas, and the certificates, are the same as for `T`.
 -/
