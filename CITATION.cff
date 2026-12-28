@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use these values or proofs, please cite this repository."
+type: software
+title: "The Green–Tao numbers grt(2^m; 3,3) for m ≤ 25, proved in Lean"
+authors:
+  - family-names: "Çoban"
+    given-names: "Kayra"
+date-released: "2026-12-28"
+license: MIT
+repository-code: "https://github.com/kayraphysics/green-tao-row"
+keywords:
+  - "Green–Tao numbers"
+  - "Ramsey theory"
+  - "arithmetic progressions"
+  - "prime numbers"
+  - "Lean 4"
+  - "SAT solving"
