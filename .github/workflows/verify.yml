@@ -9,6 +9,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 verify/verify_colourings.py
       - run: python3 verify/verify_small.py
+      - name: COLOURINGS.md and the picture agree with the Lean file
+        run: python3 verify/write_colourings.py && git diff --exit-code
   lean:
     runs-on: ubuntu-latest
     steps:

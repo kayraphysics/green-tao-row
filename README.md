@@ -2,6 +2,10 @@
 
 Take the first $`n`$ primes, leave out any $`m`$ of them, and colour the others red and blue. For which $`n`$ can you avoid three evenly spaced primes of one colour, such as 3, 5, 7 or 5, 11, 17? By the Green–Tao theorem this must fail for large $`n`$. The first $`n`$ where it fails is the Green–Tao number $`\mathrm{grt}(2^m;3,3)`$. Oliver Kullmann introduced these numbers in 2010 ([arXiv:1004.0653](https://arxiv.org/abs/1004.0653)).
 
+![The first 118 primes: 48 red, 45 blue and 25 left out. No three evenly spaced primes have one colour.](colouring.svg)
+
+*The first 118 primes with 25 of them left out: no three evenly spaced primes have one colour. With the next prime, 653, this is no longer possible, so the value for m = 25 is 119. [All 26 colourings](COLOURINGS.md)*
+
 **Theorem.** For $`m=0,1,\dots,25`$ the values are:
 
 | m | value | first published, as far as I know |
@@ -30,6 +34,7 @@ theorem Grt.Row.grt_values : ∀ m ≤ 25,
 With the next prime, 83, it is no longer possible. So the value for $`m=0`$ is 23.
 
 - [Complete proof](PROOF.md)
+- [All 26 colourings as lists](COLOURINGS.md)
 - [What Lean verifies, and what it trusts](LEAN_REVIEW.md)
 - [Lean code](lean/GreenTao)
 - [Check of all 26 colourings](verify/verify_colourings.py), independent of Lean
