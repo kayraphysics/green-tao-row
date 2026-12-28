@@ -34,6 +34,7 @@ With the next prime, 83, it is no longer possible. So the value for $`m=0`$ is 2
 - [Lean code](lean/GreenTao)
 - [Check of all 25 colourings](verify/verify_colourings.py), independent of Lean
 - [Exhaustive check of small cases](verify/verify_small.py), independent of Lean and of the SAT solver
+- [Second check of all 25 values](verify/VerifyAll.java), independent of Lean
 - [Production of the impossibility proofs](certificates/make.py)
 
 ## Status
@@ -42,9 +43,18 @@ With the next prime, 83, it is no longer possible. So the value for $`m=0`$ is 2
 | :-- | :-- |
 | Lower bounds (colourings) | 🟢 verified in the Lean kernel, standard axioms only |
 | Upper bounds (impossibility) for m ≤ 12 | 🟢 verified in the Lean kernel, standard axioms only |
-| Upper bounds (impossibility) for m ≤ 24 | 🟡 verified in Lean with `native_decide`, which also trusts the Lean compiler |
+| Upper bounds (impossibility) for m ≤ 24 | 🟡 verified in Lean with `native_decide`, which also trusts the Lean compiler; checked again by a [separate program](verify/VerifyAll.java) without Lean |
 
 ## Reproduce
+
+Everything with one command. It needs Python 3.11, [Lean](https://lean-lang.org/install/) and Java 17, or later versions of Python and Java:
+
+```sh
+python3 verify/all.py --small    # the values for m ≤ 15, a few minutes
+python3 verify/all.py            # all 25 values, about an hour, 70 GB of disk space, 24 GB of memory
+```
+
+The single steps:
 
 Quick checks, about a minute; Python needs only the standard library:
 

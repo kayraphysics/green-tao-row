@@ -16,6 +16,16 @@ theorem grt_values : ∀ m ≤ 24,
 
 `col i` is the colour of the prime number `i` (counted from 0), `kk m` gives the forbidden lengths 2, …, 2, 3, 3, and `Good` says that no colour `c` contains a progression with `kk m c` terms. To trust the result you need to read these definitions and `values`; `Nat.Prime`, `Nat.nth` and `IsLeast` are Mathlib's.
 
+**Why this is the usual definition.** Kullmann defines $`\mathrm{grt}(k_1,\dots,k_r)`$ as the least $`n`$ such that, however the first $`n`$ primes are split into $`r`$ sets, some set number $`c`$ contains an arithmetic progression of length $`k_c`$. In Lean:
+
+- the split is `col`, with `r = m + 2`. It colours all natural numbers, but `Good` looks only at `i < n`, the first `n` primes;
+- a progression of length `k c` is `a, a + d, a + 2 * d, …` with `0 < d`. The formula says that each term is the prime number `i` for some `i < n` and that this `i` has the colour `c`;
+- `Good n k col` says that no colour has such a progression, so `¬ Good` says that some colour has one;
+- `kk m` is 2 for the first `m` colours and 3 for the last two. This is what $`2^m;3,3`$ means. Two different primes always form a progression of length 2, so each of the first `m` colours is used at most once: this is the "leaving out" in the README;
+- `IsLeast S N` says that `N` lies in `S` and that nothing smaller does.
+
+The tests below do not test the definition, so please read it.
+
 ## Verified with the standard axioms only
 
 | Lean theorem | [Proof](PROOF.md) |
@@ -53,7 +63,14 @@ The SAT solver, the Python scripts and the certificate files do **not** have to 
 
 - [`NegativeTests.lean`](lean/NegativeTests.lean): intact certificates are accepted. They are rejected when the second half or one line is missing, when they are used for another step or case, when the claim is raised by one, and when the earlier statements are removed. This was run on the steps `s120`, `s170`, `s200` and on the cases `s274_1`, `s275_1`, `s275_53` of split steps: 42 tests, all as expected.
 - [`verify_colourings.py`](verify/verify_colourings.py) checks all colourings without Lean.
-- [`verify_small.py`](verify/verify_small.py) confirms the values for m ≤ 3 and 59 of the 276 windows by exhaustive search. The longer windows have no check that is independent of Lean.
+- [`verify_small.py`](verify/verify_small.py) confirms the values for m ≤ 3 and 59 of the 276 windows by exhaustive search.
+- [`VerifyAll.java`](verify/VerifyAll.java) checks all 25 values without Lean: see below.
+
+## A second check without Lean
+
+[`VerifyAll.java`](verify/VerifyAll.java) is a separate program, in another language. It builds the 1044 formulas itself from Section 4 of the [proof](PROOF.md), and checks the certificates with a checker of its own. It does not use Lean, its libraries, its compiler or the SAT solver. On 28 December 2026 it accepted all 1044 certificates, 150 million lines, in two minutes. For this run all certificates were made a second time on the same PC, and all 1044 were identical to the published SHA-256 sums.
+
+Its limits: it is an ordinary program, not a proved one. It was written by the same project, and it checks the same certificates, which come from one SAT solver. It reads the table, the colourings and the split into cases as data. The argument that connects windows to the values is the one in Sections 2 and 4 of the proof.
 
 ## Not in Lean
 

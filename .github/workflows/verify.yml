@@ -24,8 +24,7 @@ jobs:
           cd lean && lake env lean AuditCore.lean
       - name: The values for m <= 15 (the full version is too large for this machine)
         run: |
-          python3 certificates/make.py --small
-          cd lean && LEAN_NUM_THREADS=2 lake build GreenTao.Small && lake env lean AuditSmall.lean
+          python3 verify/all.py --small --jobs 2 --memory 6
   kernel:
     runs-on: ubuntu-latest
     steps:
